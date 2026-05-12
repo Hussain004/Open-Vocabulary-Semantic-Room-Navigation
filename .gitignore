@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+*.egg
+
+# ROS 2 build artifacts
+install/
+log/
+build/
+
+# YOLO model weights (too large for git)
+*.pt
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+*.~lock.*
+
+# Byte-compiled
+*.py[cod]
+*$py.class

@@ -1,0 +1,283 @@
+<?xml version="1.0" ?>
+<!--
+  YOLO-World Navigation Demo World
+  For ROS2 Jazzy + Gazebo Harmonic (TurtleBot3 Waffle Pi)
+  
+  Layout (top-down view, robot starts at origin):
+  
+       N (+Y)
+       |
+  W----+----E (+X)
+       |
+       S
+  
+  Objects:
+    - Fire Hydrant  : (+4,  0)  → East
+    - Stop Sign     : (-3, +3)  → Northwest
+    - Cafe Chair    : (+3, -3)  → Southeast
+    - Potted Plant  : (-3, -2)  → Southwest
+    - Bookshelf     : (0,  +4)  → North
+  
+  Room is 12x12m enclosed by walls.
+  Robot spawns at (0, 0) facing East.
+  
+  NOTE: Fuel models download automatically on first run (requires internet).
+  They are cached in ~/.gz/fuel after first download.
+-->
+<sdf version="1.8">
+  <world name="yolo_nav_world">
+
+    <!-- ═══════════════════════════════════════════
+         PHYSICS
+    ═══════════════════════════════════════════ -->
+    <physics name="1ms" type="ignored">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+
+    <!-- ═══════════════════════════════════════════
+         SYSTEM PLUGINS (required for Gazebo Harmonic)
+    ═══════════════════════════════════════════ -->
+    <plugin
+      filename="gz-sim-physics-system"
+      name="gz::sim::systems::Physics"/>
+    <plugin
+      filename="gz-sim-user-commands-system"
+      name="gz::sim::systems::UserCommands"/>
+    <plugin
+      filename="gz-sim-scene-broadcaster-system"
+      name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin
+      filename="gz-sim-sensors-system"
+      name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin
+      filename="gz-sim-contact-system"
+      name="gz::sim::systems::Contact"/>
+    <plugin
+      filename="gz-sim-imu-system"
+      name="gz::sim::systems::Imu"/>
+
+    <!-- ═══════════════════════════════════════════
+         LIGHTING
+    ═══════════════════════════════════════════ -->
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.9 0.9 0.9 1</diffuse>
+      <specular>0.3 0.3 0.3 1</specular>
+      <attenuation>
+        <range>1000</range>
+        <constant>0.9</constant>
+        <linear>0.01</linear>
+        <quadratic>0.001</quadratic>
+      </attenuation>
+      <direction>-0.5 0.2 -0.9</direction>
+    </light>
+
+    <!-- Ambient fill light so shadows aren't too dark -->
+    <light type="directional" name="ambient_fill">
+      <cast_shadows>false</cast_shadows>
+      <pose>0 0 5 0 0 0</pose>
+      <diffuse>0.4 0.4 0.4 1</diffuse>
+      <specular>0.0 0.0 0.0 1</specular>
+      <direction>0.5 -0.2 -0.9</direction>
+    </light>
+
+    <!-- ═══════════════════════════════════════════
+         GROUND PLANE
+    ═══════════════════════════════════════════ -->
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>100 100</size>
+            </plane>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>100 100</size>
+            </plane>
+          </geometry>
+          <material>
+            <ambient>0.75 0.75 0.75 1</ambient>
+            <diffuse>0.75 0.75 0.75 1</diffuse>
+            <specular>0.1 0.1 0.1 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ═══════════════════════════════════════════
+         ROOM WALLS  (12x12m room, walls 2m tall)
+         Wall thickness: 0.2m
+    ═══════════════════════════════════════════ -->
+
+    <!-- North wall  (y = +6) -->
+    <model name="wall_north">
+      <static>true</static>
+      <pose>0 6 1 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>12.4 0.2 2</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>12.4 0.2 2</size></box></geometry>
+          <material>
+            <ambient>0.88 0.88 0.88 1</ambient>
+            <diffuse>0.88 0.88 0.88 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- South wall  (y = -6) -->
+    <model name="wall_south">
+      <static>true</static>
+      <pose>0 -6 1 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>12.4 0.2 2</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>12.4 0.2 2</size></box></geometry>
+          <material>
+            <ambient>0.88 0.88 0.88 1</ambient>
+            <diffuse>0.88 0.88 0.88 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- East wall  (x = +6) -->
+    <model name="wall_east">
+      <static>true</static>
+      <pose>6 0 1 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>0.2 12.4 2</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.2 12.4 2</size></box></geometry>
+          <material>
+            <ambient>0.88 0.88 0.88 1</ambient>
+            <diffuse>0.88 0.88 0.88 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- West wall  (x = -6) -->
+    <model name="wall_west">
+      <static>true</static>
+      <pose>-6 0 1 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>0.2 12.4 2</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.2 12.4 2</size></box></geometry>
+          <material>
+            <ambient>0.88 0.88 0.88 1</ambient>
+            <diffuse>0.88 0.88 0.88 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ═══════════════════════════════════════════
+         INTERIOR OBSTACLES
+         Two small crates placed to create mild
+         navigation interest without blocking the
+         robot's starting area.
+    ═══════════════════════════════════════════ -->
+
+    <!-- Crate 1 — between robot and dumpster (NE) -->
+    <model name="crate_1">
+      <static>true</static>
+      <pose>2 1.5 0.3 0 0 0.4</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>0.6 0.6 0.6</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.6 0.6 0.6</size></box></geometry>
+          <material>
+            <ambient>0.55 0.38 0.25 1</ambient>
+            <diffuse>0.55 0.38 0.25 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Crate 2 — between robot and stop sign (NW) -->
+    <model name="crate_2">
+      <static>true</static>
+      <pose>-2 1.5 0.3 0 0 0.9</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>0.6 0.6 0.6</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.6 0.6 0.6</size></box></geometry>
+          <material>
+            <ambient>0.55 0.38 0.25 1</ambient>
+            <diffuse>0.55 0.38 0.25 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ═══════════════════════════════════════════
+         OBJECTS  (downloaded from Gazebo Fuel)
+         
+         These are placed at specific positions so
+         the robot (starting at origin) must rotate
+         to discover them.  All placed within the
+         lidar range of the TurtleBot3 (3.5m max).
+    ═══════════════════════════════════════════ -->
+
+    <!-- FIRE HYDRANT  — East side (+X direction) -->
+    <include>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Fire Hydrant</uri>
+      <name>fire_hydrant</name>
+      <pose>4 0 0 0 0 0</pose>
+    </include>
+
+    <!-- MAILBOX — Northwest -->
+    <include>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Mailbox</uri>
+      <n>mailbox</n>
+      <pose>-3 3 0 0 0 0</pose>
+    </include>
+
+    <!-- CONSTRUCTION CONE — South -->
+    <include>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Construction Cone</uri>
+      <name>construction_cone</name>
+      <pose>0 -2.5 0 0 0 0</pose>
+    </include>
+
+    <!-- SECOND CONE — Northeast
+    <include>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Construction Cone</uri>
+      <n>construction_cone_2</n>
+      <pose>3 3 0 0 0 0</pose>
+    </include> -->
+
+    <!-- CONSTRUCTION BARREL — Southwest -->
+    <include>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Construction Barrel</uri>
+      <n>construction_barrel</n>
+      <pose>-3.5 -2.5 0 0 0 0</pose>
+    </include>
+
+  </world>
+</sdf>

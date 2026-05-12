@@ -1,0 +1,182 @@
+<?xml version="1.0" ?>
+<sdf version="1.8">
+  <world name="semantic_apartment">
+    <physics name="1ms" type="ignored">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors"><render_engine>ogre2</render_engine></plugin>
+
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 15 0 0 0</pose>
+      <diffuse>0.9 0.9 0.9 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.5 0.1 -0.9</direction>
+    </light>
+
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision"><geometry><plane><normal>0 0 1</normal><size>100 100</size></plane></geometry></collision>
+        <visual name="visual">
+          <geometry><plane><normal>0 0 1</normal><size>100 100</size></plane></geometry>
+          <material><ambient>0.15 0.15 0.15 1</ambient><diffuse>0.2 0.2 0.2 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="apartment_structure">
+      <static>true</static>
+      <link name="link">
+        <visual name="v_n"><pose>0 7 1 0 0 0</pose><geometry><box><size>14 0.2 2</size></box></geometry></visual>
+        <visual name="v_s"><pose>0 -7 1 0 0 0</pose><geometry><box><size>14 0.2 2</size></box></geometry></visual>
+        <visual name="v_w"><pose>-7 0 1 0 0 0</pose><geometry><box><size>0.2 14 2</size></box></geometry></visual>
+        <visual name="v_e"><pose>7 0 1 0 0 0</pose><geometry><box><size>0.2 14 2</size></box></geometry></visual>
+        <visual name="hall_n"><pose>0 1.5 1 0 0 0</pose><geometry><box><size>8 0.1 2</size></box></geometry></visual>
+        <visual name="hall_s"><pose>0 -1.5 1 0 0 0</pose><geometry><box><size>8 0.1 2</size></box></geometry></visual>
+        <visual name="split_v1"><pose>0 4.25 1 0 0 0</pose><geometry><box><size>0.1 5.5 2</size></box></geometry></visual>
+        <visual name="split_v2"><pose>0 -4.25 1 0 0 0</pose><geometry><box><size>0.1 5.5 2</size></box></geometry></visual>
+      </link>
+    </model>
+
+    <include><name>fridge</name><uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Refrigerator</uri><pose>-6 6 0 0 0 -1.57</pose><static>true</static></include>
+    <include><name>island</name><uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Dining Table</uri><pose>-3.5 4 -0.2 0 0 0</pose><static>true</static></include>
+    <include><name>k_chair</name><uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Chair</uri><pose>-2.5 4 0 0 0 3.14</pose><static>true</static></include>
+    <include><name>k_bin</name><uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Cardboard Box</uri><pose>-5 5.5 0 0 1.57 0</pose><static>true</static></include>
+    <!-- Kitchen: Water Cooler - blue bottle on white stand -->
+    <model name="k_watercooler"><static>true</static><pose>-1 6 0 0 0 0</pose>
+      <link name="link">
+        <!-- White base stand -->
+        <visual name="base"><pose>0 0 0.20 0 0 0</pose>
+          <geometry><cylinder><radius>0.16</radius><length>0.32</length></cylinder></geometry>
+          <material><ambient>0.9 0.9 0.9 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse></material>
+        </visual>
+        <!-- Blue water bottle -->
+        <visual name="bottle"><pose>0 0 0.60 0 0 0</pose>
+          <geometry><cylinder><radius>0.11</radius><length>0.45</length></cylinder></geometry>
+          <material><ambient>0.1 0.4 0.8 1</ambient><diffuse>0.15 0.5 0.9 1</diffuse></material>
+        </visual>
+        <!-- Light blue cap -->
+        <visual name="top"><pose>0 0 0.85 0 0 0</pose>
+          <geometry><cylinder><radius>0.06</radius><length>0.04</length></cylinder></geometry>
+          <material><ambient>0.4 0.7 1.0 1</ambient><diffuse>0.5 0.8 1.0 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <include><name>desk</name><uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Desk</uri><pose>4.5 6.5 -0.2 0 0 -1.57</pose><static>true</static></include>
+    <include><name>shelf</name><uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Bookshelf</uri><pose>2.5 6.5 0 0 0 0</pose><static>true</static></include>
+    <!-- Books on bookshelf - colorful vertical boxes for YOLO-World detection -->
+    <model name="book1"><static>true</static><pose>2.35 6.2 0.2 0 0 0</pose><link name="link"><visual name="v"><geometry><box><size>0.03 0.15 0.2</size></box></geometry><material><ambient>0.8 0.2 0.2 1</ambient><diffuse>0.9 0.3 0.3 1</diffuse></material></visual></link></model>
+    <model name="book2"><static>true</static><pose>2.40 6.2 0.2 0 0 0</pose><link name="link"><visual name="v"><geometry><box><size>0.03 0.15 0.2</size></box></geometry><material><ambient>0.2 0.2 0.8 1</ambient><diffuse>0.3 0.3 0.9 1</diffuse></material></visual></link></model>
+    <model name="book3"><static>true</static><pose>2.35 6.2 0.2 0 0 0</pose><link name="link"><visual name="v"><geometry><box><size>0.03 0.15 0.2</size></box></geometry><material><ambient>0.2 0.7 0.2 1</ambient><diffuse>0.3 0.8 0.3 1</diffuse></material></visual></link></model>
+    <model name="book4"><static>true</static><pose>2.55 6.2 0.2 0 0 0</pose><link name="link"><visual name="v"><geometry><box><size>0.03 0.15 0.2</size></box></geometry><material><ambient>0.9 0.9 0.2 1</ambient><diffuse>1.0 1.0 0.3 1</diffuse></material></visual></link></model>
+    <model name="book5"><static>true</static><pose>2.65 6.2 0.6 0 0 0</pose><link name="link"><visual name="v"><geometry><box><size>0.03 0.15 0.2</size></box></geometry><material><ambient>0.8 0.3 0.8 1</ambient><diffuse>0.9 0.4 0.9 1</diffuse></material></visual></link></model>
+    <model name="book6"><static>true</static><pose>2.70 6.2 0.6 0 0 0</pose><link name="link"><visual name="v"><geometry><box><size>0.03 0.15 0.2</size></box></geometry><material><ambient>0.3 0.8 0.9 1</ambient><diffuse>0.4 0.9 1.0 1</diffuse></material></visual></link></model>
+    <!-- Books on desk -->
+    <model name="desk_book1"><static>true</static><pose>4.8 6.4 0.40 0 0 0.3</pose><link name="link"><visual name="v"><geometry><box><size>0.15 0.2 0.03</size></box></geometry><material><ambient>0.7 0.5 0.2 1</ambient><diffuse>0.8 0.6 0.3 1</diffuse></material></visual></link></model>
+    <model name="desk_book2"><static>true</static><pose>4.3 6.5 0.40 0 0 -0.2</pose><link name="link"><visual name="v"><geometry><box><size>0.15 0.2 0.03</size></box></geometry><material><ambient>0.3 0.5 0.7 1</ambient><diffuse>0.4 0.6 0.8 1</diffuse></material></visual></link></model>
+    <include><name>o_chair</name><uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Office Chair</uri><pose>1.5 3 0 0 0 -1.57</pose><static>true</static></include>
+    <!-- Fire Extinguisher - Fixed for YOLO-World detection -->
+
+    <model name="o_extinguisher">
+      <static>true</static>
+      <pose>6.5 5 0 0 0 3.14</pose>
+      <link name="link">
+        
+        <visual name="base">
+          <pose>0 0 0.04 0 0 0</pose>
+          <geometry><cylinder><radius>0.135</radius><length>0.08</length></cylinder></geometry>
+          <material><ambient>0.1 0.1 0.1 1</ambient><diffuse>0.15 0.15 0.15 1</diffuse></material>
+        </visual>
+
+        <visual name="body">
+          <pose>0 0 0.33 0 0 0</pose>
+          <geometry><cylinder><radius>0.13</radius><length>0.50</length></cylinder></geometry>
+          <material><ambient>0.9 0.05 0.05 1</ambient><diffuse>1.0 0.08 0.08 1</diffuse></material>
+        </visual>
+
+        <visual name="shoulder">
+          <pose>0 0 0.61 0 0 0</pose>
+          <geometry><cylinder><radius>0.09</radius><length>0.06</length></cylinder></geometry>
+          <material><ambient>0.60 0.60 0.60 1</ambient><diffuse>0.72 0.72 0.72 1</diffuse></material>
+        </visual>
+
+        <visual name="neck">
+          <pose>0 0 0.665 0 0 0</pose>
+          <geometry><cylinder><radius>0.045</radius><length>0.05</length></cylinder></geometry>
+          <material><ambient>0.75 0.75 0.75 1</ambient><diffuse>0.85 0.85 0.85 1</diffuse></material>
+        </visual>
+        
+        <visual name="valve">
+          <pose>0 0 0.715 0 0 0</pose>
+          <geometry><box><size>0.09 0.09 0.06</size></box></geometry>
+          <material><ambient>0.68 0.68 0.68 1</ambient><diffuse>0.78 0.78 0.78 1</diffuse></material>
+        </visual>
+
+        <visual name="handle">
+          <pose>0.10 0 0.77 0 0 0</pose>
+          <geometry><box><size>0.19 0.042 0.025</size></box></geometry>
+          <material><ambient>0.85 0.05 0.05 1</ambient><diffuse>1.0 0.08 0.08 1</diffuse></material>
+        </visual>
+
+        <visual name="hose_top">
+          <pose>0.16 0 0.68 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.015</radius><length>0.12</length></cylinder></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.10 0.10 0.10 1</diffuse></material>
+        </visual>
+        
+        <visual name="hose_vertical">
+          <pose>0.21 0 0.40 0 0 0</pose>
+          <geometry><cylinder><radius>0.015</radius><length>0.56</length></cylinder></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.10 0.10 0.10 1</diffuse></material>
+        </visual>
+
+        <visual name="nozzle_horn">
+          <pose>0.21 0 0.08 0 0 0</pose>
+          <geometry><cylinder><radius>0.035</radius><length>0.16</length></cylinder></geometry>
+          <material><ambient>0.07 0.07 0.07 1</ambient><diffuse>0.12 0.12 0.12 1</diffuse></material>
+        </visual>
+
+      </link>
+    </model>
+    
+    <include><name>o_box</name><uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Cardboard Box</uri><pose>2.5 3 0 0 0 0.4</pose><static>true</static></include>
+
+    <include><name>toilet</name><uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Toilet</uri><pose>-6 -6 0 0 0 0</pose><static>true</static></include>
+    <include><name>tub</name><uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Bathtub</uri><pose>-3 -6.5 0 0 0 0</pose><static>true</static></include>
+    <include><name>b_cone</name><uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Construction Cone</uri><pose>-1.5 -2.5 0 0 0 0</pose><static>true</static></include>
+
+    <include><name>sofa</name><uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Sofa</uri><pose>6 -6 0 0 0 2.40</pose><static>true</static></include>
+    <include><name>coffee_table</name><uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Cafe Table</uri><pose>4.5 -5.0 -0.2.5 0 0 0</pose><static>true</static></include>
+    <include><name>l_chair</name><uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Chair</uri><pose>2.5 -5.5 0 0 0 0.5</pose><static>true</static></include>
+    <!-- Potted Plant - brown pot with green foliage -->
+    <model name="o_plant"><static>true</static><pose>4.5 -5.0 0.54 0 0 0</pose>
+      <link name="link">
+        <!-- Brown pot (unchanged) -->
+        <visual name="pot"><pose>0 0 0.14 0 0 0</pose>
+          <geometry><cylinder><radius>0.10</radius><length>0.20</length></cylinder></geometry>
+          <material><ambient>0.5 0.3 0.15 1</ambient><diffuse>0.6 0.35 0.2 1</diffuse></material>
+        </visual>
+        <!-- Green foliage (sphere cluster) - another 10% smaller -->
+        <visual name="foliage1"><pose>0 0 0.33 0 0 0</pose>
+          <geometry><sphere><radius>0.092</radius></sphere></geometry>
+          <material><ambient>0.15 0.6 0.15 1</ambient><diffuse>0.2 0.7 0.2 1</diffuse></material>
+        </visual>
+        <visual name="foliage2"><pose>0.04 0 0.40 0 0 0</pose>
+          <geometry><sphere><radius>0.068</radius></sphere></geometry>
+          <material><ambient>0.2 0.65 0.2 1</ambient><diffuse>0.25 0.75 0.25 1</diffuse></material>
+        </visual>
+        <visual name="foliage3"><pose>-0.04 0 0.38 0 0 0</pose>
+          <geometry><sphere><radius>0.077</radius></sphere></geometry>
+          <material><ambient>0.18 0.55 0.18 1</ambient><diffuse>0.22 0.65 0.22 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+  </world>
+</sdf>
