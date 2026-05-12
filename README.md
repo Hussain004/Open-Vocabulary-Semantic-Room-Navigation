@@ -431,6 +431,6 @@ Full demonstration playlist including simulation and physical deployment:
 ## Authors
 
 - **Muhammad Hussain Habib Chaudhry**: [@Hussain004](https://github.com/Hussain004) · [27100016@lums.edu.pk](mailto:27100016@lums.edu.pk)
-- **Umar Habib**: [@umar-1000](https://github.com/umar-1000) · [27100021@lums.edu.pk](mailto:27100021@lums.edu.pk)
+- **Umar Habib**: [@umr-1000](https://github.com/umr-1000) · [27100021@lums.edu.pk](mailto:27100021@lums.edu.pk)
 
 Department of Computer Science, Lahore University of Management Sciences (LUMS)
