@@ -1,14 +1,13 @@
-#!/usr/bin/env python3
-import rclpy
-from rclpy.node import Node
-from sensor_msgs.msg import CompressedImage
-from rclpy.qos import QoSProfile, ReliabilityPolicy, HistoryPolicy
 import numpy as np
+import rclpy
+import sys
 import threading
 import time
-import sys
 import types
 
+from rclpy.node import Node
+from rclpy.qos import QoSProfile, ReliabilityPolicy, HistoryPolicy
+from sensor_msgs.msg import CompressedImage
 
 class _H264DecoderPyAV:
     def __init__(self):
@@ -37,11 +36,9 @@ class _H264DecoderPyAV:
             pass
         return result
 
-
 class _OpusDecoderStub:
     def decode(self, data):
         return []
-
 
 _codec_shim = types.ModuleType('libmedia_codec')
 _codec_shim.H264Decoder = _H264DecoderPyAV
@@ -71,7 +68,6 @@ except ImportError:
     rm_conn = None
     ROBOMASTER_AVAILABLE = False
 
-
 class CameraBridge(Node):
     def __init__(self):
         super().__init__('camera_bridge')
@@ -87,22 +83,21 @@ class CameraBridge(Node):
 
         self.jpeg_quality = int(self.get_parameter('jpeg_quality').value)
         self.publish_fps = float(self.get_parameter('publish_fps').value)
-        self.qos_reliability_name = str(
-            self.get_parameter('qos_reliability').value).strip().lower()
-        self.conn_type = self._normalize_conn_type(
-            self.get_parameter('conn_type').value)
+        self.qos_reliability_name = str(self.get_parameter('qos_reliability').value).strip().lower()
+        self.conn_type = self._normalize_conn_type(self.get_parameter('conn_type').value)
+
         self.conn_type_fallbacks = [
             self._normalize_conn_type(v)
             for v in list(self.get_parameter('conn_type_fallbacks').value)
             if str(v).strip()
         ]
+
         self.frame_width = max(1, int(self.get_parameter('frame_width').value))
         self.frame_height = max(1, int(self.get_parameter('frame_height').value))
         self.camera_resolution = str(self.get_parameter('camera_resolution').value).strip()
 
         if self.qos_reliability_name not in ('best_effort', 'reliable'):
-            self.get_logger().warn(
-                f'Invalid qos_reliability={self.qos_reliability_name}; using best_effort')
+            self.get_logger().warn(f'Invalid qos_reliability={self.qos_reliability_name}; using best_effort')
             self.qos_reliability_name = 'best_effort'
 
         qos_reliability = (
@@ -124,8 +119,7 @@ class CameraBridge(Node):
         self._running = False
 
         if not ROBOMASTER_AVAILABLE:
-            self.get_logger().error(
-                'robomaster SDK not found! Install with: pip3 install robomaster')
+            self.get_logger().error('robomaster SDK not found! Install with: pip3 install robomaster')
             return
 
         self._ep = None
@@ -273,7 +267,6 @@ class CameraBridge(Node):
                 pass
         super().destroy_node()
 
-
 def main(args=None):
     rclpy.init(args=args)
     node = CameraBridge()
@@ -284,7 +277,6 @@ def main(args=None):
     finally:
         node.destroy_node()
         rclpy.shutdown()
-
 
 if __name__ == '__main__':
     main()

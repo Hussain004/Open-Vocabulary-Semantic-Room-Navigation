@@ -1,11 +1,12 @@
 <?xml version="1.0"?>
 <?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+
 <package format="3">
   <name>robomaster_bridge</name>
   <version>0.1.0</version>
   <description>Bridge between ROS 2 cmd_vel and RoboMaster EP Core drive commands</description>
-  <maintainer email="user@todo.todo">user</maintainer>
-  <license>Apache-2.0</license>
+  <maintainer email="27100016@lums.edu.pk">Hussain Habib</maintainer>
+  <license>Apache License 2.0</license>
 
   <depend>rclpy</depend>
   <depend>geometry_msgs</depend>

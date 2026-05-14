@@ -1,10 +1,11 @@
+import os
+
+from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import IncludeLaunchDescription, DeclareLaunchArgument
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch_ros.actions import Node
-from ament_index_python.packages import get_package_share_directory
 from launch.substitutions import LaunchConfiguration
-import os
 
 def generate_launch_description():
     pkg_share = get_package_share_directory('my_robot_nav')
@@ -18,7 +19,6 @@ def generate_launch_description():
     use_sim_time = LaunchConfiguration('use_sim_time', default='False')
 
     return LaunchDescription([
-        
         DeclareLaunchArgument(
             'map',
             default_value=os.path.join(pkg_share, 'maps', 'map_rcs_lab.yaml'),
@@ -92,4 +92,3 @@ def generate_launch_description():
             }.items()
         )
     ])
-

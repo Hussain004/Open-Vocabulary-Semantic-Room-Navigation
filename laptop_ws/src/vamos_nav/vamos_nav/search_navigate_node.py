@@ -1,15 +1,15 @@
-#!/usr/bin/env python3
-import rclpy
-from rclpy.node import Node
-from rclpy.action import ActionClient
-from geometry_msgs.msg import Twist, PoseStamped, PoseWithCovarianceStamped
-from std_msgs.msg import String
-from sensor_msgs.msg import LaserScan
-from nav_msgs.msg import Odometry
-from nav2_msgs.action import NavigateToPose, Spin
 import json
 import math
+import rclpy
 import time
+
+from geometry_msgs.msg import Twist, PoseStamped, PoseWithCovarianceStamped
+from nav_msgs.msg import Odometry
+from nav2_msgs.action import NavigateToPose, Spin
+from rclpy.action import ActionClient
+from rclpy.node import Node
+from sensor_msgs.msg import LaserScan
+from std_msgs.msg import String
 
 # ── States ────────────────────────────────────────────────────────────────────
 WAITING_FOR_POSE = 'WAITING_FOR_POSE'
@@ -29,7 +29,7 @@ SEMANTIC_ROOMS = ('misc', 'sports', 'kitchen', 'office')
 ROOM_SCORES = {
     'racquet':       {'sports': +20.0},
     'ball':          {'sports': +20.0},
-    'blue_hat':           {'sports': +20.0},
+    'blue_hat':      {'sports': +20.0},
     'traffic_cone':  {'sports': +20.0},
 
     'potted_plant':  {'misc': +20.0},
@@ -53,7 +53,6 @@ TARGET_ROOMS = {
 
 
 class SearchNavigateNode(Node):
-
     @staticmethod
     def _normalize_label(label: str) -> str:
         return str(label).strip().lower().replace(' ', '_')
@@ -85,25 +84,25 @@ class SearchNavigateNode(Node):
         self.declare_parameter('image_width', 848)
         self.img_width = self.get_parameter('image_width').value
 
-        self.declare_parameter('zone_corridor_a_x',  -3.1141610145568848)
-        self.declare_parameter('zone_corridor_a_y',  -0.14930880069732666)
-        self.declare_parameter('zone_corridor_a_inside_x',  -3.547868490219116)
-        self.declare_parameter('zone_corridor_a_inside_y',  -4.265974521636963)
+        self.declare_parameter('zone_corridor_a_x',        -3.114161014556884)
+        self.declare_parameter('zone_corridor_a_y',        -0.149308800697326)
+        self.declare_parameter('zone_corridor_a_inside_x', -3.547868490219116)
+        self.declare_parameter('zone_corridor_a_inside_y', -4.265974521636963)
 
-        self.declare_parameter('zone_corridor_b_x',  0.06997206062078476)
-        self.declare_parameter('zone_corridor_b_y',  -0.9546145796775818)
-        self.declare_parameter('zone_corridor_b_inside_x',  -0.3087430000305176)
-        self.declare_parameter('zone_corridor_b_inside_y',  -4.669734001159668)
+        self.declare_parameter('zone_corridor_b_x',         0.069972060620784)
+        self.declare_parameter('zone_corridor_b_y',        -0.954614579677581)
+        self.declare_parameter('zone_corridor_b_inside_x', -0.308743000030517)
+        self.declare_parameter('zone_corridor_b_inside_y', -4.669734001159668)
 
-        self.declare_parameter('zone_corridor_c_x',  3.192370653152466)
-        self.declare_parameter('zone_corridor_c_y',  -0.9669544100761414)
+        self.declare_parameter('zone_corridor_c_x',         3.192370653152466)
+        self.declare_parameter('zone_corridor_c_y',        -0.966954410076141)
         self.declare_parameter('zone_corridor_c_inside_x',  3.085721492767334)
-        self.declare_parameter('zone_corridor_c_inside_y',  -4.8489909172058105)
+        self.declare_parameter('zone_corridor_c_inside_y', -4.848990917205810)
 
-        self.declare_parameter('zone_corridor_d_x',  6.608112335205078)
-        self.declare_parameter('zone_corridor_d_y',  -0.9916133284568787)
+        self.declare_parameter('zone_corridor_d_x',         6.608112335205078)
+        self.declare_parameter('zone_corridor_d_y',        -0.991613328456878)
         self.declare_parameter('zone_corridor_d_inside_x',  6.320751667022705)
-        self.declare_parameter('zone_corridor_d_inside_y',  -4.479272842407227)
+        self.declare_parameter('zone_corridor_d_inside_y', -4.479272842407227)
 
         self.conf_thresh      = self.get_parameter('confidence_threshold').value
         self.angle_tol        = self.get_parameter('angle_tolerance_deg').value
@@ -114,24 +113,18 @@ class SearchNavigateNode(Node):
         raw_cmd_vel_topics    = self.get_parameter('cmd_vel_topics').value
         self.targets          = list(self.get_parameter('targets').value)
         self.use_semantic_map = self.get_parameter('use_semantic_map').value
-        self.early_exit_min_rot = math.radians(
-            self.get_parameter('early_exit_min_rotation_deg').value)
+        self.early_exit_min_rot = math.radians(self.get_parameter('early_exit_min_rotation_deg').value)
         self.early_exit_correct_score  = self.get_parameter('early_exit_correct_score').value
         self.early_exit_correct_margin = self.get_parameter('early_exit_correct_margin').value
         self.early_exit_wrong_score    = self.get_parameter('early_exit_wrong_score').value
         self.early_exit_wrong_margin   = self.get_parameter('early_exit_wrong_margin').value
         self.nav_max_retries  = self.get_parameter('nav_max_retries').value
         self.nav_retry_count  = 0
-        self.classify_prescan_timeout = float(
-            self.get_parameter('classify_prescan_timeout_s').value)
-        self.classify_dwell_s = float(
-            self.get_parameter('classify_dwell_s').value)
-        self.classify_scan_sweep = math.radians(
-            self.get_parameter('classify_scan_sweep_deg').value)
-        self.classify_scan_speed = float(
-            self.get_parameter('classify_scan_speed').value)
-        self.search_sweep_timeout = float(
-            self.get_parameter('search_sweep_timeout_s').value)
+        self.classify_prescan_timeout = float(self.get_parameter('classify_prescan_timeout_s').value)
+        self.classify_dwell_s     = float(self.get_parameter('classify_dwell_s').value)
+        self.classify_scan_sweep  = math.radians(self.get_parameter('classify_scan_sweep_deg').value)
+        self.classify_scan_speed  = float(self.get_parameter('classify_scan_speed').value)
+        self.search_sweep_timeout = float(self.get_parameter('search_sweep_timeout_s').value)
 
         if isinstance(raw_cmd_vel_topics, str):
             cmd_vel_topics = [raw_cmd_vel_topics]
@@ -148,23 +141,23 @@ class SearchNavigateNode(Node):
 
         self.zones = {
             'corridor_a': (self.get_parameter('zone_corridor_a_x').value,
-                            self.get_parameter('zone_corridor_a_y').value),
+                           self.get_parameter('zone_corridor_a_y').value),
             'corridor_b': (self.get_parameter('zone_corridor_b_x').value,
-                            self.get_parameter('zone_corridor_b_y').value),
+                           self.get_parameter('zone_corridor_b_y').value),
             'corridor_c': (self.get_parameter('zone_corridor_c_x').value,
-                            self.get_parameter('zone_corridor_c_y').value),
+                           self.get_parameter('zone_corridor_c_y').value),
             'corridor_d': (self.get_parameter('zone_corridor_d_x').value,
-                            self.get_parameter('zone_corridor_d_y').value),
+                           self.get_parameter('zone_corridor_d_y').value),
         }
         self.inner_zones = {
             'corridor_a': (self.get_parameter('zone_corridor_a_inside_x').value,
-                            self.get_parameter('zone_corridor_a_inside_y').value),
+                           self.get_parameter('zone_corridor_a_inside_y').value),
             'corridor_b': (self.get_parameter('zone_corridor_b_inside_x').value,
-                            self.get_parameter('zone_corridor_b_inside_y').value),
+                           self.get_parameter('zone_corridor_b_inside_y').value),
             'corridor_c': (self.get_parameter('zone_corridor_c_inside_x').value,
-                            self.get_parameter('zone_corridor_c_inside_y').value),
+                           self.get_parameter('zone_corridor_c_inside_y').value),
             'corridor_d': (self.get_parameter('zone_corridor_d_inside_x').value,
-                            self.get_parameter('zone_corridor_d_inside_y').value),
+                           self.get_parameter('zone_corridor_d_inside_y').value),
         }
         self.target_rooms = TARGET_ROOMS
 
@@ -173,10 +166,6 @@ class SearchNavigateNode(Node):
         self.target_index    = 0
         self.current_zone    = None
         self.unvisited_zones = list(self.zones.keys())
-
-        # ── FIX 2: Persistent room classification memory ──────────────────────
-        # Survives across targets so mission 2+ can skip/prioritise zones.
-        # zone_name -> room label string (e.g. 'outdoor', 'office')
         self.classified_rooms: dict = {}
 
         # ── Nav2 ──────────────────────────────────────────────────────────────
@@ -214,7 +203,6 @@ class SearchNavigateNode(Node):
 
         # ── Robot state ───────────────────────────────────────────────────────
         self.robot_yaw      = 0.0
-        # FIX 3: Track AMCL yaw separately (map frame, no drift)
         self.amcl_yaw       = None
         self.front_distance = float('inf')
 
@@ -234,12 +222,11 @@ class SearchNavigateNode(Node):
         ]
         self.target_pub = self.create_publisher(String, '/current_target', 10)
 
-        self.create_subscription(String,    '/yolo_detection', self._detection_cb, 10)
-        self.create_subscription(String,    '/yolo_context',   self._context_cb,   10)
-        self.create_subscription(LaserScan, '/scan',           self._scan_cb,      10)
-        self.create_subscription(Odometry,  '/odom',           self._odom_cb,      10)
-        self.create_subscription(
-            PoseWithCovarianceStamped, '/amcl_pose', self._amcl_pose_cb, 5)
+        self.create_subscription(String, '/yolo_detection', self._detection_cb, 10)
+        self.create_subscription(String, '/yolo_context', self._context_cb, 10)
+        self.create_subscription(LaserScan, '/scan', self._scan_cb, 10)
+        self.create_subscription(Odometry, '/odom', self._odom_cb, 10)
+        self.create_subscription(PoseWithCovarianceStamped, '/amcl_pose', self._amcl_pose_cb, 5)
 
         self.create_timer(0.1, self._control_loop)
 
@@ -255,9 +242,7 @@ class SearchNavigateNode(Node):
         self.get_logger().info('Waiting for 2D Pose Estimate in RViz...')
 
     # ── Callbacks ─────────────────────────────────────────────────────────────
-
     def _amcl_pose_cb(self, msg: PoseWithCovarianceStamped):
-        # FIX 3: Always store the map-frame yaw from AMCL so prescan can use it.
         q = msg.pose.pose.orientation
         siny = 2.0 * (q.w * q.z + q.x * q.y)
         cosy = 1.0 - 2.0 * (q.y * q.y + q.z * q.z)
@@ -289,7 +274,6 @@ class SearchNavigateNode(Node):
         self.robot_yaw = math.atan2(siny, cosy)
 
     # ── Control loop ──────────────────────────────────────────────────────────
-
     def _control_loop(self):
         if   self.state == NAVIGATING:        self._do_navigating()
         elif self.state == CLASSIFYING:       self._do_classifying()
@@ -302,7 +286,6 @@ class SearchNavigateNode(Node):
         elif self.state == DONE:              self._stop()
 
     # ── State handlers ────────────────────────────────────────────────────────
-
     def _do_navigating(self):
         if not self.nav_goal_active:
             return
@@ -345,10 +328,6 @@ class SearchNavigateNode(Node):
             self.classify_start_time = now
 
         # ── Phase 1: Prescan ─ face toward the corridor interior ─────────────
-        #
-        # FIX 3: Use AMCL yaw (map-frame, drift-free) for the angular error
-        # check instead of odometry yaw. Fall back to odom only if AMCL hasn't
-        # published yet (shouldn't happen after initial pose is set).
         if not self._scan_ready:
             if self.current_zone in self.inner_zones:
                 ix, iy = self.inner_zones[self.current_zone]
@@ -367,8 +346,7 @@ class SearchNavigateNode(Node):
                 self._start_classify_scan(now)
             else:
                 if now - self.classify_start_time > self.classify_prescan_timeout:
-                    self.get_logger().warn(
-                        '[CLASSIFYING] Prescan alignment timeout; starting sweep from current heading.')
+                    self.get_logger().warn('[CLASSIFYING] Prescan alignment timeout; starting sweep from current heading.')
                     self._scan_ready = True
                     self._start_classify_scan(now)
                     return
@@ -389,15 +367,13 @@ class SearchNavigateNode(Node):
                 name = self._normalize_label(d.get('class', ''))
                 if not name:
                     continue
-                self.context_counts[name] = min(
-                    3.0, self.context_counts.get(name, 0.0) + conf)
+                self.context_counts[name] = min(3.0, self.context_counts.get(name, 0.0) + conf)
                 if name not in self.classify_scan_seen_objects:
                     self.classify_scan_seen_objects.add(name)
                     new_objects.append(name)
 
         if new_objects:
-            self.get_logger().info(
-                '[CLASSIFYING] Objects seen so far: ' + self._format_seen_objects())
+            self.get_logger().info('[CLASSIFYING] Objects seen so far: ' + self._format_seen_objects())
 
         # If the target itself is visible, skip straight to aligning
         det = self.latest_detection
@@ -418,9 +394,7 @@ class SearchNavigateNode(Node):
         if elapsed >= 1.0 and self.use_semantic_map:
             decision, best_room, exp_room = self._check_early_exit()
             if decision == 'wrong':
-                self.get_logger().info(
-                    f'[CLASSIFYING] Early exit at {elapsed:.1f}s: [{best_room}] not [{exp_room}] → next zone')
-                # FIX 2: Save the classification even on early-exit
+                self.get_logger().info(f'[CLASSIFYING] Early exit at {elapsed:.1f}s: [{best_room}] not [{exp_room}] → next zone')
                 self.classified_rooms[self.current_zone] = best_room
                 self.get_logger().info(
                     f'[MEMORY] Saved: {self.current_zone} = {best_room}  '
@@ -438,9 +412,7 @@ class SearchNavigateNode(Node):
                 self._go_to_next_zone()
                 return
             elif decision == 'correct':
-                self.get_logger().info(
-                    f'[CLASSIFYING] Early confirmation at {elapsed:.1f}s: correct corridor → NAVIGATING_INSIDE')
-                # FIX 2: Save the classification even on early-correct exit
+                self.get_logger().info(f'[CLASSIFYING] Early confirmation at {elapsed:.1f}s: correct corridor → NAVIGATING_INSIDE')
                 self.classified_rooms[self.current_zone] = best_room
                 self.get_logger().info(
                     f'[MEMORY] Saved: {self.current_zone} = {best_room}  '
@@ -457,8 +429,7 @@ class SearchNavigateNode(Node):
 
         # Full sweep complete → classify and decide
         if elapsed >= self.classify_dwell_s:
-            self.get_logger().info(
-                f'[CLASSIFYING] Sweep complete ({elapsed:.1f}s). Classifying...')
+            self.get_logger().info(f'[CLASSIFYING] Sweep complete ({elapsed:.1f}s). Classifying...')
             if self.classify_scan_use_action and self.classify_spin_active:
                 self._cancel_classify_spin()
                 return
@@ -481,7 +452,7 @@ class SearchNavigateNode(Node):
                     if room in room_scores:
                         room_scores[room] += weight * acc_conf
 
-        best_room  = max(room_scores, key=room_scores.get)
+        best_room = max(room_scores, key=room_scores.get)
         best_score = room_scores[best_room]
         scores_sorted = sorted(room_scores.values(), reverse=True)
         margin = scores_sorted[0] - scores_sorted[1] if len(scores_sorted) > 1 else best_score
@@ -500,7 +471,6 @@ class SearchNavigateNode(Node):
             f'Classified as [{best_room}] (score={best_score:.1f}), '
             f'looking for [{expected_room}] to find [{target_raw}]')
 
-        # FIX 2: Persist the classification result regardless of outcome.
         self.classified_rooms[self.current_zone] = best_room
         self.get_logger().info(
             f'[MEMORY] Saved: {self.current_zone} = {best_room}  '
@@ -571,8 +541,7 @@ class SearchNavigateNode(Node):
             self.spin_active = True
             return
 
-        if (self.search_start_time is not None
-                and time.monotonic() - self.search_start_time > self.search_sweep_timeout):
+        if (self.search_start_time is not None and time.monotonic() - self.search_start_time > self.search_sweep_timeout):
             self.get_logger().warn('[SEARCHING] Sweep timeout → cancelling spin → next zone')
             if hasattr(self, 'spin_goal_handle') and self.spin_goal_handle:
                 self.spin_goal_handle.cancel_goal_async()
@@ -740,7 +709,6 @@ class SearchNavigateNode(Node):
             self.state = DONE
             return
 
-        # FIX 2: Reset per-target state but DO NOT clear classified_rooms.
         # The room map is reused for all subsequent targets.
         self.unvisited_zones   = self._prioritise_zones_for_current_target()
         self.zones_this_target = 0
@@ -754,8 +722,7 @@ class SearchNavigateNode(Node):
         self._publish_target()
         self._go_to_next_zone()
 
-    # ── FIX 2: Zone prioritisation helper ─────────────────────────────────────
-
+    # ──  Zone prioritisation helper ─────────────────────────────────────
     def _prioritise_zones_for_current_target(self) -> list:
         """
         Return the full zone list sorted so that:
@@ -810,8 +777,6 @@ class SearchNavigateNode(Node):
         self.classify_scan_seen_objects = set()
 
     def _start_classify_scan(self, now: float):
-        # FIX 3: Use AMCL yaw as the reference so the sweep is anchored in
-        # the map frame rather than the potentially drifted odom frame.
         ref_yaw = self.amcl_yaw if self.amcl_yaw is not None else self.robot_yaw
         self.classify_scan_start_time = now
         self.classify_scan_reference_yaw = ref_yaw
@@ -824,8 +789,7 @@ class SearchNavigateNode(Node):
             self._send_classify_spin_goal(delta)
         else:
             self.classify_scan_use_action = False
-            self.get_logger().warn(
-                '[CLASSIFYING] Spin action server unavailable; falling back to raw Twist sweep')
+            self.get_logger().warn('[CLASSIFYING] Spin action server unavailable; falling back to raw Twist sweep')
 
     def _send_classify_spin_goal(self, target_yaw: float):
         goal = Spin.Goal()
@@ -867,7 +831,6 @@ class SearchNavigateNode(Node):
         if time.monotonic() - self.classify_scan_start_time >= self.classify_dwell_s:
             return
 
-        # FIX 3: Use AMCL yaw for the return sweep too
         current_yaw = self.amcl_yaw if self.amcl_yaw is not None else self.robot_yaw
         self.classify_scan_direction *= -1
         self.classify_scan_target_yaw = self._wrap_angle(
@@ -888,8 +851,6 @@ class SearchNavigateNode(Node):
                 or self.classify_scan_reference_yaw is None
                 or self.classify_scan_target_yaw is None):
             self._start_classify_scan(now)
-
-        # FIX 3: Use AMCL yaw for the twist-based sweep error too
         current_yaw = self.amcl_yaw if self.amcl_yaw is not None else self.robot_yaw
         err = self._angle_diff(self.classify_scan_target_yaw, current_yaw)
         if abs(err) <= math.radians(4.0):
@@ -904,7 +865,6 @@ class SearchNavigateNode(Node):
         return twist
 
     # ── Early-exit helper ─────────────────────────────────────────────────────
-
     def _check_early_exit(self):
         room_scores = {r: 0.0 for r in SEMANTIC_ROOMS}
         for cls_name, acc_conf in self.context_counts.items():
@@ -942,7 +902,6 @@ class SearchNavigateNode(Node):
         return None, best_room, expected_room
 
     # ── Nav2 helpers ──────────────────────────────────────────────────────────
-
     def _go_to_next_zone(self):
         self.search_start_time = None
         if not self.unvisited_zones:
@@ -951,9 +910,6 @@ class SearchNavigateNode(Node):
         self.current_zone = self.unvisited_zones[0]
         x, y = self.zones[self.current_zone]
 
-        # FIX 3: Set nav goal orientation to face into the corridor interior
-        # rather than the hardcoded ±π/2. This means AMCL/Nav2 will try to
-        # arrive already facing the right direction, minimising prescan time.
         if self.current_zone in self.inner_zones:
             ix, iy = self.inner_zones[self.current_zone]
             arrival_yaw = math.atan2(iy - y, ix - x)
@@ -973,21 +929,14 @@ class SearchNavigateNode(Node):
             # Face further into the corridor (same direction as entry→inner)
             ex, ey = self.zones[self.current_zone]
             inner_yaw = math.atan2(y - ey, x - ex)
-            self.get_logger().info(
-                f'Moving to INNER coordinate for [{self.current_zone}] ({x:.2f}, {y:.2f})')
+            self.get_logger().info(f'Moving to INNER coordinate for [{self.current_zone}] ({x:.2f}, {y:.2f})')
             self._send_nav_goal(x, y, inner_yaw)
             self.state = NAVIGATING_INSIDE
         else:
-            self.get_logger().info(
-                f'No inner coordinate defined for [{self.current_zone}]. Proceeding to SEARCHING.')
+            self.get_logger().info(f'No inner coordinate defined for [{self.current_zone}]. Proceeding to SEARCHING.')
             self.state = SEARCHING
 
     def _send_nav_goal(self, x: float, y: float, yaw: float = None):
-        """
-        FIX 3: Accept an explicit arrival yaw so the robot is oriented
-        correctly when Nav2 finishes navigating to the goal pose.
-        Falls back to ±π/2 only if no yaw is supplied.
-        """
         if yaw is None:
             yaw = math.pi / 2 if y >= 0 else -math.pi / 2
 
@@ -1016,6 +965,7 @@ class SearchNavigateNode(Node):
     def _goal_result_cb(self, future):
         from action_msgs.msg import GoalStatus
         status = future.result().status
+
         if status == GoalStatus.STATUS_SUCCEEDED:
             self.nav_result = 'succeeded'
             self.nav_retry_count = 0
@@ -1033,11 +983,10 @@ class SearchNavigateNode(Node):
                     self._send_nav_goal(x, y)
             else:
                 self.get_logger().error('[NAV] Max retries reached → next zone')
-                self.nav_result      = f'failed ({status})'
+                self.nav_result = f'failed ({status})'
                 self.nav_retry_count = 0
 
     # ── Utilities ─────────────────────────────────────────────────────────────
-
     def _publish_target(self):
         if self.target_index < len(self.targets):
             msg = String()
@@ -1050,8 +999,10 @@ class SearchNavigateNode(Node):
     @staticmethod
     def _angle_diff(a, b):
         d = a - b
-        while d >  math.pi: d -= 2 * math.pi
-        while d < -math.pi: d += 2 * math.pi
+        while d >  math.pi:
+            d -= 2 * math.pi
+        while d < -math.pi:
+            d += 2 * math.pi
         return d
 
     @staticmethod
@@ -1101,7 +1052,6 @@ class SearchNavigateNode(Node):
         self._stop()
         super().destroy_node()
 
-
 def main(args=None):
     rclpy.init(args=args)
     node = SearchNavigateNode()
@@ -1112,7 +1062,6 @@ def main(args=None):
     finally:
         node.destroy_node()
         rclpy.shutdown()
-
 
 if __name__ == '__main__':
     main()

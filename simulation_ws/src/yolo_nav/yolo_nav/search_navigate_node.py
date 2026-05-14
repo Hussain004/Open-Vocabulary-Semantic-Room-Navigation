@@ -1,15 +1,13 @@
-#!/usr/bin/env python3
-import rclpy
-from rclpy.node import Node
-from rclpy.action import ActionClient
-from geometry_msgs.msg import Twist, PoseStamped
-from std_msgs.msg import String
-from sensor_msgs.msg import LaserScan
-from nav2_msgs.action import NavigateToPose
 import json
 import math
-import time
+import rclpy
 
+from geometry_msgs.msg import Twist, PoseStamped
+from nav2_msgs.action import NavigateToPose
+from rclpy.action import ActionClient
+from rclpy.node import Node
+from sensor_msgs.msg import LaserScan
+from std_msgs.msg import String
 
 # ── States ────────────────────────────────────────────────────────
 NAVIGATING    = 'NAVIGATING'
@@ -27,33 +25,31 @@ DONE          = 'DONE'
 # Room-exclusive objects (toilet, refrigerator, sofa, bookshelf) carry the most weight.
 ROOM_SCORES = {
     # Bathroom-exclusive (very strong signal)
-    'toilet':       {'bathroom':    +5.0},
-    'bathtub':      {'bathroom':    +5.0},
+    'toilet':            {'bathroom':    +5.0},
+    'bathtub':           {'bathroom':    +5.0},
     # Kitchen-exclusive
-    'refrigerator': {'kitchen':    +5.0},
+    'refrigerator':      {'kitchen':    +5.0},
     # Office-exclusive (custom distinctive objects)
-    'bookshelf':       {'office': +5.0},
+    'bookshelf':         {'office': +5.0},
     'fire extinguisher': {'office': +4.5},  # Highly distinctive
-    'office chair':    {'office': +3.0},
+    'office chair':      {'office': +3.0},
     # Living room-exclusive
-    'sofa':         {'livingroom': +5.0},
-    'potted plant': {'livingroom': +2.0},
+    'sofa':              {'livingroom': +5.0},
+    'potted plant':      {'livingroom': +2.0},
     # Shared/ambiguous signals
-    'desk':         {'kitchen':    +1.0,   # dining table detected as desk
-                     'office':     +1.5,   # actual desk detected as desk
-                     'livingroom': +1.0},  # coffee table detected as desk
-    'chair':        {'kitchen':    +0.5,
-                     'livingroom': +0.5},
-    'book':         {'office':     +2.0},
+    'desk':              {'kitchen':    +1.0,   # dining table detected as desk
+                          'office':     +1.5,   # actual desk detected as desk
+                          'livingroom': +1.0},  # coffee table detected as desk
+    'chair':             {'kitchen':    +0.5,
+                          'livingroom': +0.5},
+    'book':              {'office':     +2.0},
 }
 
 TARGET_ROOMS = {
     'refrigerator': 'kitchen'
 }
 
-
 class SearchNavigateNode(Node):
-
     def __init__(self):
         super().__init__('search_navigate_node')
 
@@ -64,8 +60,7 @@ class SearchNavigateNode(Node):
         self.declare_parameter('rotate_speed',         0.25)
         self.declare_parameter('align_kp',             0.015)
         self.declare_parameter('drive_speed',          0.18)
-        self.declare_parameter('targets',
-            ['refrigerator'])
+        self.declare_parameter('targets', ['refrigerator'])
         self.declare_parameter('use_semantic_map', True)
         # Early exit thresholds
         self.declare_parameter('early_exit_min_rotation_deg', 30.0)
@@ -161,8 +156,7 @@ class SearchNavigateNode(Node):
 
         # Get yaw from TF instead of odom to work with Nav2
         from nav_msgs.msg import Odometry
-        self.create_subscription(
-            Odometry, '/odom', self.odom_cb, 10)
+        self.create_subscription(Odometry, '/odom', self.odom_cb, 10)
 
         self.create_timer(0.1, self.control_loop)
 
@@ -179,7 +173,6 @@ class SearchNavigateNode(Node):
         self._go_to_next_zone()
 
     # ── Callbacks ────────────────────────────────────────────────
-
     def detection_cb(self, msg: String):
         self.latest_detection = json.loads(msg.data)
 
@@ -204,7 +197,6 @@ class SearchNavigateNode(Node):
         self.robot_yaw = math.atan2(siny, cosy)
 
     # ── Main loop ────────────────────────────────────────────────
-
     def control_loop(self):
         if   self.state == NAVIGATING:  self._do_navigating()
         elif self.state == CLASSIFYING: self._do_classifying()
@@ -216,7 +208,6 @@ class SearchNavigateNode(Node):
         elif self.state == DONE:        self._stop()
 
     # ── State handlers ───────────────────────────────────────────
-
     def _do_navigating(self):
         """Wait for Nav2 to reach the current zone."""
         if not self.nav_goal_active:
@@ -607,7 +598,6 @@ class SearchNavigateNode(Node):
         return None, best_room, expected_room  # inconclusive, keep scanning
 
     # ── Nav2 helpers ─────────────────────────────────────────────
-
     def _go_to_next_zone(self):
         if not self.unvisited_zones:
             self.get_logger().warn('All zones visited, resetting.')
@@ -687,7 +677,6 @@ class SearchNavigateNode(Node):
                 self.nav_retry_count = 0
 
     # ── Helpers ──────────────────────────────────────────────────
-
     def _publish_target(self):
         if self.target_index < len(self.targets):
             msg      = String()
@@ -712,7 +701,6 @@ class SearchNavigateNode(Node):
         self._stop()
         super().destroy_node()
 
-
 def main(args=None):
     rclpy.init(args=args)
     node = SearchNavigateNode()
@@ -723,7 +711,6 @@ def main(args=None):
     finally:
         node.destroy_node()
         rclpy.shutdown()
-
 
 if __name__ == '__main__':
     main()

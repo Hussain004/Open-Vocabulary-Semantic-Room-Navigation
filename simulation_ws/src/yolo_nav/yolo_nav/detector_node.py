@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 detector_node.py  —  Multi-class semantic detector
 Runs YOLO-World with a broad class list covering all rooms.
@@ -7,14 +6,14 @@ Publishes two topics:
   /yolo_context        — ALL detections this frame (for room classification)
 """
 
+import cv2
+import json
 import rclpy
+
+from cv_bridge import CvBridge
 from rclpy.node import Node
 from sensor_msgs.msg import Image
 from std_msgs.msg import String
-from cv_bridge import CvBridge
-import cv2
-import json
-import math
 
 ALL_CLASSES = [
     # Kitchen
@@ -30,7 +29,6 @@ ALL_CLASSES = [
 
 
 class DetectorNode(Node):
-
     def __init__(self):
         super().__init__('detector_node')
 
@@ -56,10 +54,8 @@ class DetectorNode(Node):
 
         self.bridge = CvBridge()
 
-        self.create_subscription(
-            String, '/current_target', self.target_cb, 10)
-        self.create_subscription(
-            Image, '/camera/image_raw', self.image_cb, 10)
+        self.create_subscription(String, '/current_target', self.target_cb, 10)
+        self.create_subscription(Image, '/camera/image_raw', self.image_cb, 10)
 
         # Best detection of current target
         self.target_pub = self.create_publisher(String, '/yolo_detection', 10)
@@ -154,7 +150,6 @@ class DetectorNode(Node):
         self.debug_pub.publish(
             self.bridge.cv2_to_imgmsg(frame, encoding='bgr8'))
 
-
 def main(args=None):
     rclpy.init(args=args)
     node = DetectorNode()
@@ -165,7 +160,6 @@ def main(args=None):
     finally:
         node.destroy_node()
         rclpy.shutdown()
-
 
 if __name__ == '__main__':
     main()

@@ -1,9 +1,9 @@
 import os
+
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import ExecuteProcess, SetEnvironmentVariable
 from launch_ros.actions import Node
-
 
 def generate_launch_description():
     pkg_yolo_nav  = get_package_share_directory('yolo_nav')
@@ -25,7 +25,6 @@ def generate_launch_description():
     ])
 
     return LaunchDescription([
-
         SetEnvironmentVariable('TURTLEBOT3_MODEL', 'waffle_pi'),
         SetEnvironmentVariable(
             'GZ_SIM_RESOURCE_PATH',
@@ -100,9 +99,7 @@ def generate_launch_description():
                 '${namespace}base_footprint'
             ],
             output='screen'
-        ),
-
-        
+        ),        
 
         # Bridge base_scan (what the sensor actually publishes) 
         # to the TF tree (which calls it ${namespace}base_scan)
@@ -117,5 +114,4 @@ def generate_launch_description():
             ],
             output='screen'
         ),
-
     ])

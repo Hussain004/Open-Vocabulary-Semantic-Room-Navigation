@@ -1,11 +1,12 @@
 <?xml version="1.0"?>
 <?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+
 <package format="3">
   <name>my_robot_nav</name>
-  <version>0.0.0</version>
-  <description>TODO: Package description</description>
-  <maintainer email="hussain@todo.todo">hussain</maintainer>
-  <license>TODO: License declaration</license>
+  <version>0.1.0</version>
+  <description>My Robot Navigation</description>
+  <maintainer email="27100016@lums.edu.pk">Hussain Habib</maintainer>
+  <license>Apache License 2.0</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
 

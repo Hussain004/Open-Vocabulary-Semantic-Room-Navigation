@@ -1,25 +1,26 @@
 import os
+
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
 from launch.conditions import IfCondition
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 
-
 def generate_launch_description():
     default_rviz_config = os.path.expanduser('~/nav2_config.rviz')
 
     return LaunchDescription([
-
         DeclareLaunchArgument(
             'use_rviz',
             default_value='true',
-            description='Whether to start RViz2 from this launch file.'),
+            description='Whether to start RViz2 from this launch file.'
+        ),
 
         DeclareLaunchArgument(
             'rviz_config',
             default_value=default_rviz_config,
-            description='Absolute path to RViz config file.'),
+            description='Absolute path to RViz config file.'
+        ),
 
         # YOLO-World detector 
         Node(
@@ -28,17 +29,17 @@ def generate_launch_description():
             name='detector_node',
             output='screen',
             parameters=[{
-                'target_object':        'teddy bear',
-                'confidence_threshold':  0.20,
-                'model_path':           'yolov8s-worldv2.pt',
-                'hfov_deg':              80.0,
-                'image_width':           848,
-                'inference_width':       640,
-                'inference_height':      360,
-                'max_inference_fps':     10.0,
-                'jpeg_quality':          75,
-                'qos_reliability':      'best_effort',
-                'stats_period_sec':      5.0,
+                'target_object': 'teddy bear',
+                'confidence_threshold': 0.20,
+                'model_path': 'yolov8s-worldv2.pt',
+                'hfov_deg': 80.0,
+                'image_width': 848,
+                'inference_width': 640,
+                'inference_height': 360,
+                'max_inference_fps': 10.0,
+                'jpeg_quality': 75,
+                'qos_reliability': 'best_effort',
+                'stats_period_sec': 5.0,
             }]
         ),
 
